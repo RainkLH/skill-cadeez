@@ -95,6 +95,8 @@ description: "代码开发任务的标准流程：新功能开发、Bug 修复�
 
 涉及哪几个仓库/模块？主战场是哪个？联动改动是哪些？跨仓库依赖关系？
 
+**涉及多仓库 → 开工前必读 `references/multi-repo.md`**（跨仓库文档分工、commit/push 顺序、委派边界）。
+
 #### 7. 流程级别确认
 
 按 §二 确定。
@@ -114,38 +116,7 @@ description: "代码开发任务的标准流程：新功能开发、Bug 修复�
 | 重大变更（需求调整、范围变化、颠覆性风险反转、跨仓库接口契约变动） | **必须暂停并经用户确认**，更新 PLAN 后继续 |
 | 实现细节调整（步骤内部方法变化、字段命名、文件归属） | AI 可自主修改 PLAN，在变更记录段记一条原因 |
 
-PLAN 格式：
-
-```markdown
-# 开发计划
-
-## 项目概述
-[简要描述]
-
-## 技术选型
-[框架、语言、工具]
-
-## 提交挡位
-[full / semi / manual，③ 步与用户确认后填写；会话中切换时更新此字段]
-
-## 仓库边界（多仓库任务必填）
-- 主战场：<仓库>（分支）
-- 联动改动：<仓库>（分支）
-- 跨仓库依赖：[先后顺序 + 接口契约]
-
-## 颠覆性风险点对齐结论
-[每条 1 行，无则省略本段]
-
-## 开发步骤
-
-### 1. [步骤名称]
-- **目标**：
-- **仓库**：
-- **验收标准**：
-- **备注**：
-```
-
-步骤级即可，每步 3-5 行。代码样例、字段定义、SQL、接口契约全字段放设计文档或代码注释。标准级不建 progress：状态直接在本 PLAN 步骤名上标记完成（加完成日期）；完整/复杂级由 progress 承载状态。
+PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级即可，每步 3-5 行。代码样例、字段定义、SQL、接口契约全字段放设计文档或代码注释。标准级不建 progress：状态直接在本 PLAN 步骤名上标记完成（加完成日期）；完整/复杂级由 progress 承载状态。
 
 ### ③ 确认分支、权限、提交挡位
 
@@ -299,28 +270,7 @@ PLAN 格式：
 | 多设备开发，需经 git 同步进度 | 建（读者是另一台机器上的你） |
 | 下一步将改动公共区/共享接口，需让他人知晓 | 建（"下一步计划"是主要价值） |
 
-文件名：`DOCS/progress/<主题>.md`（文件名稳定不变，状态在文件内部标记；入 git，团队可见）
-
-```markdown
-# 开发状态 — <主题名>
-
-> 状态：活跃中（或：已完成 2026-08-22）
-> 步骤详情与真相源：`.cadeez/plans/<主题>.md`（个人区，不入库）。
-
-## 步骤清单
-
-- [ ] 1. [步骤名称] — [备注/约束]
-- [x] 2. [步骤名称] — 完成于 2026-08-22
-
-## 下一步计划
-
-- **即将动到的公共区**：[共享模块/接口/文件 + 预计时间；不涉及公共区时省略本段]
-- **对其他主题的影响**：[需等待 / 需适配 / 需知晓的事项]
-
-## 关键事件
-
-- YYYY-MM-DD: [影响团队协作或验收的关键事件，每条 1-2 行]
-```
+文件名：`DOCS/progress/<主题>.md`（文件名稳定不变，状态在文件内部标记；入 git，团队可见）。**格式模板见 `references/templates.md`**（创建/更新时读）
 
 - 文件顶部状态行：`活跃中` 或 `已完成 YYYY-MM-DD`。AI 读首行即知状态，不依赖记忆
 - 步骤清单：与 PLAN 开发步骤一一对应，状态在此勾选（PLAN 侧不重复勾）；已完成加完成时间
@@ -331,16 +281,7 @@ PLAN 格式：
 
 ### 4.4 lessons（教训库，个人，不入 git）
 
-文件：`.cadeez/lessons.md`（单文件，按问题域/模块分节；踩坑时当场追加，一次一事一条，无坑不写）
-
-```markdown
-# lessons
-
-## <模块或问题域>
-
-- [YYYY-MM-DD] **现象 1 行** → **根因 1 行** → **解法 1 行**
-  触发关键词：xxx, yyy（环境：Python 3.11 / Node 20 / win32）
-```
+文件：`.cadeez/lessons.md`（单文件，按问题域/模块分节；踩坑时当场追加，一次一事一条，无坑不写）。**格式模板见 `references/templates.md`**（创建/追加时读）
 
 - **读取触发点 1（开工）**：② 制定计划时扫相关小节，已知坑写进对应步骤备注——防复发主路径
 - **读取触发点 2（遇阻）**：④ 实施中报错/卡住，先查 lessons 是否命中，再排查
@@ -349,119 +290,28 @@ PLAN 格式：
 
 ### 4.5 session_base（记忆兜底）
 
-文件位置：单仓库 `<仓库>/.cadeez/sessions/<主题>_session_base.md`；多仓库 工作空间根 `.cadeez/sessions/<主题>_session_base.md`
+文件位置：单仓库 `<仓库>/.cadeez/sessions/<主题>_session_base.md`；多仓库 工作空间根 `.cadeez/sessions/<主题>_session_base.md`。**格式模板见 `references/templates.md`**（创建/刷新时读）
 
 **总原则：只写 git 与关联文档查不到的信息。** commit 与工作区状态用 git 命令现查，不维护在本文档。
-
-```markdown
-# <主题> 续接上下文
-
-> 状态：活跃中（或：已完成 2026-08-22）
-
-## 工作目录 / 分支（多仓库时每个仓库分别；含分支与主题的对应约定）
-## 主题进度概览（引用 progress 或 PLAN 状态行，不抄步骤）
-## 已锁定决策（端口、选型、契约——仅本主题相关，别处查不到的）
-## 关联文档（PLAN、progress、设计、需求、lessons 路径）
-## 下次开工建议步骤
-## 本主题已知坑（指向 lessons.md 相关节，不重复内容）
-```
 
 新会话/开工时（触发词与动作见 §三 ④ 开工协议）先读 session_base + 相关 PLAN（建了 progress 的另加 progress）恢复上下文；commit 与工作区状态直接 `git status` / `git log` 现查，不依赖也不维护在 session_base 中。
 
 ---
 
-## 五、coding-agent 委派规范
+## 五、coding-agent 委派规范（细则见 `references/delegation.md`）
 
-### 何时用
+**决定委派前必读 `references/delegation.md`**。核心纪律先记四条：
 
-任务明确、边界清晰的单步编码；大量代码生成或文件操作；审查后可安全委派。
-
-### 何时不用
-
-需与用户讨论决策的步骤；多步协调；改 PLAN 或 lessons；**跨仓库接口契约对齐**（主控亲自做）。
-
-### 任务说明书格式
-
-```markdown
-## 任务
-[明确的单步任务，不超过 PLAN 一个节点]
-
-## 约束
-- 遇阻塞停止，通过 openclaw message send 反馈
-- 不要修改 `.cadeez/` 下任何文件（PLAN、lessons 等）
-- 不要自行 git commit
-- 只动指定仓库/目录（多仓库场景必填）
-
-## 技术上下文
-- 项目路径 / 依赖版本 / 关键配置（仅指路径，不抄值；敏感字段用 `<see config>` 占位）/ 编码规范
-
-## 验收标准
-[怎么判断做完了、做对了]
-
-## 完成后
-- 通过 openclaw message send --channel webchat --target 'main' --message '<简要结果>' 反馈
-```
-
-### 任务粒度
-
-一次只派一个 PLAN 节点。跨仓库任务一次只派一个仓库内子任务，跨仓库对齐主控负责。**同一节点委派失败 2 次后改为自修或升级用户讨论**。
-
-### 产出验收
-
-coding-agent 完成 → 我审查（先 git diff 看改动文件清单，再查代码质量、是否越界、验收标准）→ 通过则更新 progress/lessons + commit；不通过则标注问题重新委派或自修。**不通过时先 `git stash` 或 `git checkout` 清理 working tree**，再自修。
-
-### 日志责任
-
-coding-agent 干活 + 反馈问题；我写 progress/lessons + commit。
-
-### 决策权分配
-
-| 决策类型 | 谁决定 |
-|---------|--------|
-| 技术选型变动 | 用户 |
-| PLAN 调整 | 用户（我提议） |
-| 代码实现细节 | coding-agent（我审查） |
-| bug 修复策略 | 简单自修，复杂反馈 |
-| 遇阻塞 | 暂停，我转述给用户 |
-| 跨仓库接口契约 | 用户（我提议） |
-| 跨仓库 commit 顺序 | 我（按依赖关系排） |
-| commit/push 时机 | 按 ③ 步挡位：full 我自主，semi/manual 对应动作经用户确认 |
+- 何时用：任务明确、边界清晰的单步编码；何时不用：需与用户决策、多步协调、改 PLAN 或 lessons、跨仓库接口契约对齐
+- 一次只派一个 PLAN 节点；同一节点委派失败 2 次后改自修或升级用户讨论
+- 产出必审：先 git diff 看改动文件清单，超出任务说明书范围的改动一律拒绝
+- coding-agent 不 commit、不动 `.cadeez/`；progress/lessons 与 commit 由主控负责
 
 ---
 
-## 六、多仓库多模块特有约定
+## 六、多仓库多模块特有约定（细则见 `references/multi-repo.md`）
 
-以下仅多仓库场景（复杂级典型形态）生效，单仓库可忽略。
-
-### 6.1 session 文档
-
-见 §4.5。多仓库场景 session_base 放工作空间根 `.cadeez/sessions/`（单仓库放仓库根），按主题起、文件名稳定不变，多主题并行时多份并存。
-
-### 6.2 文档分工
-
-| 文档类型 | 单仓库任务 | 跨仓库任务 |
-|---------|----------|-----------|
-| PLAN | `<仓库>/.cadeez/plans/<主题>.md`（不入库） | 主战场仓库 `.cadeez/plans/<主题>.md` |
-| progress | `<仓库>/DOCS/progress/<主题>.md`（共享时建，入 git） | 主战场仓库 `DOCS/progress/<主题>.md` |
-| lessons | `<仓库>/.cadeez/lessons.md` | 各仓库一份，记本仓库的坑 |
-| 设计文档 | `<仓库>/DOCS/design/<主题>.md` | 主战场仓库 `DOCS/design/`（联动仓库各放） |
-| 需求文档 | `<仓库>/DOCS/requirements/<主题>.md` | 主战场仓库 `DOCS/requirements/` |
-| session_base | `<仓库>/.cadeez/sessions/<主题>_session_base.md` | 工作空间根 `.cadeez/sessions/<主题>_session_base.md` |
-| 跨主题共性踩坑/决策 | common-notes 或 auto-memory | common-notes 或 auto-memory |
-
-### 6.3 跨仓库 commit 与 push 顺序
-
-- **接口契约先行**：A 调 B 新接口，先 push B 再 push A
-- **独立改动并行**：A、B 独立按各自节奏
-- **联调阶段**：A、B 都 build 通过 + 端到端联调通过后再统一报告完成
-
-### 6.4 跨仓库委派边界
-
-- 一次委派只派一个仓库内子任务
-- 跨仓库接口契约设计主控亲自对齐
-- coding-agent 只看被指派仓库代码
-- 联调阶段主控亲自跑
-- 同时委派多个 coding-agent 时，每个 agent 限定不同子目录，避免 working tree 冲突
+单仓库可忽略。仓库边界识别涉及多仓库时**开工前必读 `references/multi-repo.md`**（文档分工、session_base 位置、跨仓库委派边界）。最硬一条先记：**接口契约先行——A 调 B 新接口，先 push B 再 push A**；且 A 仓库 build 通过 ≠ 联动通，须 B 仓库 build 通过 + 端到端联调通过。
 
 ---
 
@@ -515,3 +365,11 @@ Context 不足时按反向优先级压缩：
 11. **该停就停** — 触发 §八 停止条件立即停，不要硬写
 12. **Push 前校验分支** — 只允许 push 到与用户确认过的分支；禁止 push 到 main/master/develop/release/* 等主干，即使用户口头确认也不行
 13. **提交自主权由挡位控制** — full/semi/manual 写进 PLAN，口令可即时切换；任何挡位都不豁免 push 主干红线与停止条件
+
+---
+
+## 附件（references/，按需读取，不随技能自动加载）
+
+- `references/multi-repo.md` — 多仓库约定。仓库边界识别涉及多仓库时**必读**
+- `references/delegation.md` — coding-agent 委派规范（任务说明书、决策权分配）。决定委派前**必读**
+- `references/templates.md` — PLAN/progress/lessons/session_base 格式模板。创建或更新对应文档时读
