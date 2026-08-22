@@ -258,7 +258,7 @@ PLAN 格式：
 
 ### 4.4 log 格式
 
-文件名：`log-YYYYMMDD.md`（一天一个文件，多次编码 session 追加写入；文件名稳定不变）
+文件名：`log-YYYYMMDD.md`（一天一个文件，多次任务时追加写入，同一天的记录禁止增加后缀分多个文档，多次编码 session 追加写入；文件名稳定不变）
 
 ```markdown
 # log — YYYY-MM-DD
