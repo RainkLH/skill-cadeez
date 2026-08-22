@@ -14,13 +14,14 @@
 
 ## 特点
 
-- **复杂度分级，按需启用流程**：简易 / 标准 / 完整三级。小 bug 走简化路径，不被流程拖累；跨仓库联动一律按完整级。
-- **PLAN 即 Single Source of Truth**：summary 是状态镜像、session_base 是索引，多份文档冲突时一律以 PLAN 为准。
-- **完整的工程文档治理体系**：`DOCS/plans/`、`dev-log/`（summary + log）、`session_base` 按主题起文件、文件名稳定、按被读频率定写作投入。
-- **多仓库多模块原生协调**：主战场仓库概念、跨仓库 commit/push 顺序（接口契约先行）、工作空间根 `memories/` 串联、端到端联调验收。
+- **复杂度分级，按需启用流程**：简易 / 标准 / 完整 / 复杂四级。小 bug 走简化路径，不被流程拖累；单仓库中大型项目走完整级；跨仓库联动一律按复杂级。
+- **PLAN 即 Single Source of Truth**：progress 是共享状态镜像、session_base 是索引，多份文档冲突时一律以 PLAN 为准。
+- **公用/个人分区的工程文档治理体系**：需求/设计放 `DOCS/` 入 git 共享；开发状态（progress）协作共享时才建（核心价值是"下一步计划"——预告即将改动的公共区与对其他主题的影响，供协作者避冲突、排依赖），个人开发由 PLAN 承载状态；个人计划、session_base、教训库（lessons）放 `.cadeez/`（gitignore，不入库；单仓库在仓库根，多仓库 session_base 在工作空间根 `sessions/`）。每类文档都有明确读取时机，按被读频率定写作投入。
+- **多仓库多模块原生协调**：主战场仓库概念、跨仓库 commit/push 顺序（接口契约先行）、工作空间根 `.cadeez/sessions/` 串联、端到端联调验收。
 - **coding-agent 委派规范**：明确任务粒度、产出验收（先看 git diff 改动清单）、决策权分配表、重试上限。
 - **硬性分支安全**：禁止 push 到 `main`/`master`/`develop`/`release/*` 等主干，**即使用户口头确认也不行**，必须走 PR/MR。
-- **明确的停止条件与上下文预算**：7 类必须立即停编码的场景；长周期任务按优先级压缩 Context（PLAN 与设计文档始终保留）。
+- **提交挡位快速切换**：full（全自动）/ semi（默认，push 前确认）/ manual（commit 与 push 都确认）三挡控制提交自主权。挡位写进 PLAN 随任务持久、随新会话自动恢复，会话中一句口令即时切换，不依赖口头记忆。
+- **明确的停止条件与上下文预算**：8 类必须立即停编码的场景（含"相同操作连败 3 次即停"，防原地打转）；长周期任务按优先级压缩 Context（PLAN 与设计文档始终保留）。
 
 ---
 
@@ -41,7 +42,7 @@
 
 **优势**
 - 贴近个人/小团队实战：多仓库、Sprint、Day 级任务、coding-agent 委派都是真痛点，规范可操作性强。
-- 文档治理细致：PLAN/summary/session_base/log 职责清晰，按被读频率定投入，长期任务不易失忆。
+- 文档治理细致：PLAN/progress/session_base/lessons 职责清晰，公用与个人分区明确，按被读频率定投入，长期任务不易失忆。
 - 安全意识到位：禁止 push 主干、停止条件明确化、Context 预算原则，都是踩过坑才会写的约束。
 - 轻量、零依赖、harness 无关：复制一个 `cadeez/` 目录即可用。
 
@@ -57,6 +58,29 @@
 
 ## 安装使用
 
-将 `cadeez/` 目录放入 skills 加载路径后，或者直接复制内容给agent让其自己安装/生成，技能可在代码开发类任务中自动触发，或通过触发词（`开发` / `开工` / `改 bug` / `Sprint` / `跨仓库` / `委派 coding-agent` 等）显式调用。
+将 `cadeez/` 目录放入 skills 加载路径后，或者直接复制内容给agent让其自己安装/生成，技能可在代码开发类任务中自动触发，或通过触发词（`开发` / `开工` / `改 bug` / `Sprint` / `跨仓库` / `收工` / `保存进度` / `先到这` / `委派 coding-agent` 等）显式调用。其中**收工协议**（收工/下班/保存进度/先到这 等词触发）与**开工协议**（开工/继续/接着做）配对使用，保证跨会话续接。
+
+可选增强：若所用 harness 支持会话结束类 hook（如 Stop / SessionEnd），可配置一个 hook 在会话结束时提醒执行收工协议，将触发命中率提升到 100%；技能本体零依赖、不依赖任何 hook。
 
 完整规范详见 [`cadeez/SKILL.md`](cadeez/SKILL.md)。
+
+---
+
+## 从旧结构迁移
+
+已有项目从旧目录结构（PLAN/dev-log 全在 `DOCS/`、session 文档在 `memories/`）迁移到新结构（公用入 `DOCS/`、个人入 `.cadeez/`）：
+
+1. 各仓库 `.gitignore` 添加一行 `.cadeez/`
+2. 需求目录改名：`git mv DOCS/requir DOCS/requirements`
+3. 个人文档移出 git 跟踪：
+
+   ```bash
+   git rm -r --cached DOCS/plans DOCS/dev-log
+   git commit -m "chore: 个人计划与日志移出 git 跟踪"
+   ```
+
+4. 文件搬迁与改名：
+   - `DOCS/plans/<开发者>/<任务>.md` → `.cadeez/plans/<主题>.md`（去掉开发者层级）
+   - `DOCS/dev-log/<开发者>/log-YYYYMMDD.md` 中仍有价值的踩坑 → 合并进 `.cadeez/lessons.md`（按问题域整理成条目；按天的流水日志不再保留，决策类内容转 PLAN 变更记录）
+   - `summary-<主题>.md` 取消：状态行 + 步骤清单提取为 `DOCS/progress/<主题>.md`（入 git，团队共享；纯个人项目可不建，状态由 PLAN 承载）；变更记录中的重大决策/踩坑并入 PLAN 变更记录与 lessons
+5. 多仓库工作空间根：`memories/` 整体改为 `.cadeez/`（session_base 移入 `sessions/`，common-notes 移到 `.cadeez/` 根，已完成主题的 session_base 移入 `archive/`）
