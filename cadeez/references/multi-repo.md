@@ -4,7 +4,7 @@
 
 以下仅多仓库场景（复杂级典型形态）生效。
 
-## session 文档
+## session_base
 
 见 SKILL.md §4.5。多仓库场景 session_base 放工作空间根 `.cadeez/sessions/`（单仓库放仓库根），按主题起、文件名稳定不变，多主题并行时多份并存。
 
