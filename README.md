@@ -29,7 +29,7 @@
 
 类似技能可参考[superpowers](https://github.com/obra/superpowers) （多个个可组合 skill + session-start hook 自动触发），核心理念是 TDD、系统化调试、worktree 隔离、提交前验证。差异点与自己写skill的主要原因：
 
-- **省 token**：superpowers 的 bootstrap 每次会话启动都触发，brainstorming 还有 HARD-GATE 在任何创造性工作前强制设计对话。个人开发高频小任务，这笔固定开销不划算。cadeez 是单文档、按任务类型触发，只在需要时加载。
+- **省 token**：superpowers 的 bootstrap 每次会话启动都触发，brainstorming 还有 HARD-GATE 在任何创造性工作前强制设计对话。个人开发高频小任务，这笔固定开销不划算。cadeez 主文档只载每次开发都需要的核心流程与红线，多仓库/委派/模板放 `references/` 附件按需加载（SKILL.md 内硬引用指示何时必读哪个附件），按任务类型触发，只在需要时加载附件。
 - **多仓库原生支持**：superpowers 以 git worktree 做单仓库隔离；我的任务常是 `backend-svc` + `frontend-app` + `algo-engine` 跨仓库联动，需要的是 commit 顺序协调、session_base 串联、端到端联调验收，而非单仓隔离。
 - **不做无休止的头脑风暴**：superpowers 的 brainstorming 对「这太简单不需要设计」明确视为反模式，连 todo list 都要先过设计审批。但**需求澄清是产品的活，开发面对的是明确需求**——我只需要在不确定时做最小澄清（颠覆性风险优先对齐），不需要每次都走苏格拉底式探询。简易级直接跳过设计文档。
 - **开发过程按自己习惯来**：superpowers 强制 TDD、特定提交节奏；cadeez 强调验收标准但不规定怎么写代码，把实现方式留给开发者，只守住 PLAN/分支/停止条件这几条红线。
@@ -47,7 +47,7 @@
 - 轻量、零依赖、harness 无关：复制一个 `cadeez/` 目录即可用。
 
 **局限**
-- 单文档体量偏大，成本可能高于分 skill 组合。
+- 主文档仍需全量载入核心流程，附件虽按需加载但触发后整段读入，单次任务成本可能仍高于细分多 skill 组合。
 - 触发靠 description 触发词，不如 hook + HARD-GATE 强制；落地依赖 agent 自觉遵循。
 - 无 TDD 强约束、无 eval 验证机制，正确性靠「流程 + 审查」而非「测试驱动」——把灵活性给了开发者，也相应去掉了 superpowers 那层安全网。
 - 偏中文个人语境，未做多 harness 适配与国际化。
