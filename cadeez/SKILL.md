@@ -1,6 +1,6 @@
 ---
 name: "cadeez"
-description: "代码开发任务的标准流程与文档治理。触发词：开发/改 bug/重构/Sprint/跨仓库/收工/下班/保存进度/先到这/开工/继续/接着做/委派 coding-agent"
+description: "代码开发任务的标准流程与文档治理。触发词：开发/改 bug/重构/Sprint/跨仓库/story/收工/下班/保存进度/先到这/开工/继续/接着做/委派 coding-agent"
 ---
 
 # Cadeez — AI 驱动代码开发规范
@@ -40,7 +40,7 @@ description: "代码开发任务的标准流程与文档治理。触发词：开
 
 \* 协作/多设备共享进度时建（§4.3 建立条件），个人开发不建、状态由 PLAN 承载。
 \† 用户明确要求时建。
-\‡ 代码层任务（无产品需求）的"设计要点"记入 PLAN 头部，不单开设计文档；触及组件关键决策或需共享时升格（§三①）。
+\‡ 代码层任务（无产品需求）：重事项（重大变更、调整、重构、重大 bug 修复等）先写 story 讨论定稿再建 PLAN（§三①），轻任务设计要点记 PLAN 头部；触及组件关键决策或需共享时升格设计文档。
 
 复杂度在 ① 步与用户讨论时确定，核心判据：
 
@@ -62,7 +62,7 @@ description: "代码开发任务的标准流程与文档治理。触发词：开
 
 本步目标是**消除不确定性**，文档只是副产物。
 
-**任务来源决定文档形态**：产品需求导入 → 需求文档 + 设计文档（按复杂度）；纯代码层任务（改造/调整/重写，无产品需求）→ 跳过需求文档，设计要点记入 PLAN 头部「设计要点 / 关键决策」段（步骤之上，非步骤产物）；触及组件级关键决策或需团队共享时升格为设计文档（见 ② 回写规则）。
+**任务来源决定文档形态**：产品需求导入 → 需求文档 + 设计文档（按复杂度）；开发侧引入的重事项（重大变更、调整、重构、重大 bug 修复等）→ story 承载需求与简要设计（`.cadeez/stories/<两位序号>-<主题>.md`），AI 起草后以文档形式讨论迭代、定稿后建 PLAN 开发；小代码层任务 → 跳过需求文档，设计要点记 PLAN 头部「设计要点 / 关键决策」段（步骤之上，非步骤产物）；触及组件级关键决策或需团队共享时升格为设计文档（见 ② 回写规则）。
 
 #### 1. 任务类型识别
 
@@ -106,7 +106,7 @@ description: "代码开发任务的标准流程与文档治理。触发词：开
 
 ### ② 制定开发计划
 
-- PLAN 放主战场仓库 `<仓库>/.cadeez/plans/<主题>.md`（个人区，不入 git；跨仓库任务也放主战场仓库）
+- PLAN 放主战场仓库 `<仓库>/.cadeez/plans/<两位序号>-<主题>.md`（个人区，不入 git；跨仓库任务也放主战场仓库）。**文件名带两位序号前缀**，新建时取目录现有最大序号 +1 顺延（如已有 01~35 则新建 36）——序号代表立项顺序，查找方便
 - 步骤：可实施、可验证、任务量均衡
 - 跨仓库任务在步骤中标注仓库归属与联动顺序
 - 开工前扫 `.cadeez/lessons.md` 相关小节，已知坑写进对应步骤备注（防复发主路径）
@@ -160,7 +160,8 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 | 做出 trade-off / 实现方案调整 | PLAN 变更记录段记一行原因 |
 | 踩坑定位到根因（排查结束那一刻） | `.cadeez/lessons.md` 追加条目 |
 | 接口契约冻结、验收标准调整等影响协作 | progress 关键事件段 |
-| 发现待办遗留 | 转 PLAN 新步骤 |
+| 发现开发范围内待办遗留 | 转 PLAN 新步骤 |
+| 出现搁置项 / 明确但暂不修复的 bug | 本主题相关：session_base 待办段（无 session_base 时记 PLAN 尾部）；跨模块 / 他模块 / 无主题归属：`.cadeez/todo.md` |
 
    多仓库任务：progress 在主战场仓库维护；lessons 各仓库一份，记本仓库的坑。
 5. git 可用 → 按 ③ 步确认的挡位 commit + push（每个仓库独立，不跨仓库攒批，一个 PLAN 节点一个 commit）。**Push 前必须校验当前分支**：只允许 push 到与用户确认过的分支上；**禁止 push 到 `main` / `master` / `develop` / `release/*` 等长寿命主干分支**，即使用户口头确认也不行——这类分支需走 PR/MR 流程
@@ -187,7 +188,7 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 
 #### 开工协议
 
-触发词：**开工 / 继续 / 接着做**。动作：读 session_base + 相关 PLAN（建了 progress 的另加 progress）→ `git status` / `git log` 校验现场 → 一段话复述"当前进度 + 建议步骤" → 用户确认后继续。
+触发词：**开工 / 继续 / 接着做**。动作：读 session_base + 相关 PLAN（建了 progress 的另加 progress）＋ 扫 `.cadeez/todo.md` 全局待办 → `git status` / `git log` 校验现场 → 一段话复述"当前进度 + 建议步骤 + 待办交集" → 用户确认后继续。
 
 ### ⑤ 验收提交
 
@@ -214,9 +215,11 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 │   ├── design/<主题>.md               # 设计文档
 │   └── progress/<主题>.md             # 开发状态（共享时建）
 └── .cadeez/                           # 个人 · gitignore · 不入库
-    ├── plans/<主题>.md                # PLAN（真相源，含步骤详情与个人备注）
+    ├── plans/<两位序号>-<主题>.md      # PLAN（真相源，含步骤详情与个人备注）
+    ├── stories/<两位序号>-<主题>.md    # story（开发侧重事项需求，定稿后建 PLAN）
     ├── sessions/<主题>_session_base.md  # session_base（长周期主题续接上下文）
     ├── lessons.md                     # 教训库（踩坑记录，按问题域组织）
+    ├── todo.md                        # 全局待办（跨模块/他模块的搁置与暂不修项）
     └── common-notes.md                # 跨主题共性记忆（auto-memory 不可用时）
 ```
 
@@ -226,6 +229,7 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 <工作空间根>/                          # 非 git，VSCode 多根工作空间
 ├── .cadeez/                           # 工作空间级个人区（不入任何 git）
 │   ├── sessions/<主题>_session_base.md
+│   ├── todo.md                        # 全局待办（跨仓库/他模块问题，一处收集）
 │   ├── common-notes.md                # 跨主题共性记忆（auto-memory 不可用时）
 │   └── archive/                       # 已完成主题 session_base 归档
 ├── backend-svc/                       # 独立 git（主战场示例）
@@ -235,6 +239,7 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 │   │   └── progress/
 │   └── .cadeez/
 │       ├── plans/
+│       ├── stories/
 │       └── lessons.md
 ├── frontend-app/                      # 联动仓库：DOCS/design 放本仓库设计变更
 │   └── .cadeez/lessons.md             # 记本仓库的坑
@@ -245,34 +250,38 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
     │   └── progress/
     └── .cadeez/
         ├── plans/
+        ├── stories/
         └── lessons.md
 ```
 
 ### 4.2 关键约定
 
 1. **公用与个人分区**：需入 git 团队共享的放 `DOCS/`（requirements / design / progress）；个人向不入库的放 `.cadeez/`（plans / sessions / lessons）。**每个仓库开工时确认 `.gitignore` 已含 `.cadeez/`，无则补上**
-2. **PLAN 放 `.cadeez/plans/<主题>.md`**：个人计划不入 git，可放心写个人步骤细节与备注
-3. **按主题起文件，文件名稳定不变**（PLAN、progress、session_base、设计、需求文档均适用）：
-   - 新主题开工：标准级只建 `.cadeez/plans/<主题>.md`（状态在 PLAN 步骤勾选）；完整/复杂级建 PLAN 与 session_base；progress 按建立条件（§4.3）决定建否
+2. **PLAN 放 `.cadeez/plans/<两位序号>-<主题>.md`**：个人计划不入 git，可放心写个人步骤细节与备注
+3. **story 放 `.cadeez/stories/<两位序号>-<主题>.md`**：开发侧引入的重事项（重大变更、调整、重构、重大 bug 修复等）的需求与简要设计载体——非产品需求，个人区不入库；文件名带两位序号前缀，新建时取现有最大序号 +1 顺延，递增不复用；AI 起草动机与方案写入文档，用户按文件审阅修订、迭代定稿，定稿后建 PLAN 开发；完成后状态行标记"已完成"，不改名
+4. **按主题起文件，文件名稳定不变**（PLAN、story、progress、session_base、设计、需求文档均适用）：
+   - 新主题开工：标准级只建 `.cadeez/plans/<两位序号>-<主题>.md`（状态在 PLAN 步骤勾选）；完整/复杂级建 PLAN 与 session_base；progress 按建立条件（§4.3）决定建否
    - 多主题并行：每主题各一份
    - 主题完成后**不归档、不改名**，文件内部状态行标记"已完成 YYYY-MM-DD"
    - 主题完成后又改东西（同范围内的 bug 修复/小调整）：直接更新原文件，状态行改回"活跃中"
    - 新 Sprint/新功能/新需求立项：新建独立主题，不动旧文件
    - 主题边界判定：按**内容性质**（是否同一范围/同一需求线），不按时间
-4. **跨仓库任务：PLAN 与 progress 放主战场仓库**（改动量最大、最核心的仓库）；联动仓库只放本仓库设计变更（`DOCS/design/`）与本仓库 lessons
-5. **session_base 放 `.cadeez/sessions/`**：单仓库放仓库根，多仓库放工作空间根（跨仓库串联，不归属任何子仓库）
-6. **Single Source of Truth**：PLAN（`.cadeez/plans/`）是真相源；progress 只是共享状态镜像；session_base 只是索引。多份文档冲突时以 PLAN 为准，progress/session_base 跟随更新。**一处状态**：建了 progress 的主题状态只在 progress 勾选，未建的状态只在 PLAN 步骤勾选
-7. **设计文档放 `DOCS/design/`，需求文档放 `DOCS/requirements/`**：团队共享、入 git。按主题起文件，文件名稳定不变，主题完成后不归档不改名
-8. **文档职责分工**（按未来被读频率定写作投入；每类文档必须有明确的读取时机，预计零回读的内容不写）：
-   - 该厚（真相类，被回读、承担细节）：设计、需求、PLAN 关键决策
+5. **跨仓库任务：PLAN 与 progress 放主战场仓库**（改动量最大、最核心的仓库）；联动仓库只放本仓库设计变更（`DOCS/design/`）与本仓库 lessons
+6. **session_base 放 `.cadeez/sessions/`**：单仓库放仓库根，多仓库放工作空间根（跨仓库串联，不归属任何子仓库）
+7. **Single Source of Truth**：PLAN（`.cadeez/plans/`）是真相源；progress 只是共享状态镜像；session_base 只是索引。多份文档冲突时以 PLAN 为准，progress/session_base 跟随更新。**一处状态**：建了 progress 的主题状态只在 progress 勾选，未建的状态只在 PLAN 步骤勾选
+8. **设计文档放 `DOCS/design/`，需求文档放 `DOCS/requirements/`**：团队共享、入 git。按主题起文件，文件名稳定不变，主题完成后不归档不改名
+9. **文档职责分工**（按未来被读频率定写作投入；每类文档必须有明确的读取时机，预计零回读的内容不写）：
+   - 该厚（真相类，被回读、承担细节）：设计、需求、story、PLAN 关键决策
    - 该简（镜像/流水，够用即可）：progress、lessons、session_base
    - **progress**（高频，团队读；仅协作/多设备共享时建）：状态行 + 步骤清单 + 影响协作/验收的关键事件
    - **PLAN**（中频，**真相源**）：步骤级，含个人备注与变更记录
    - **设计文档**（中频但高密度：每次读都期望拿到完整讨论结论）：关键决策 + 理由（含被否决方案）、要点与约束、影响面、验收标准；不写可执行细节，细节留代码注释
    - **需求文档**（中频）：背景、功能、讨论明确的细节（逐条落，未讨论标待定）、验收标准
+   - **story**（低频：立项与开工时读）：开发侧需求 + 简要设计——背景动机、要做什么、简要设计方案、验收标准
    - **session_base**（中频）：主题记忆兜底（长周期跨会话续接，只写 git 与关联文档查不到的）
    - **lessons**（开工/遇阻时读）：踩坑条目，按问题域组织，一次一事一条
-9. **跨主题共性长期记忆**：auto-memory 可用时进 auto-memory（feedback/reference/project/user 四类）；auto-memory 不可用时（如非 Claude Code 平台），写 `.cadeez/common-notes.md`（单仓库放仓库根，多仓库放工作空间根），按主题维度组织
+   - **todo**（开工必扫）：全局待办——跨模块/他模块的搁置与暂不修项，一行一条
+10. **跨主题共性长期记忆**：auto-memory 可用时进 auto-memory（feedback/reference/project/user 四类）；auto-memory 不可用时（如非 Claude Code 平台），写 `.cadeez/common-notes.md`（单仓库放仓库根，多仓库放工作空间根），按主题维度组织
 
 ### 4.3 progress（共享状态，有读者才建）
 
@@ -301,8 +310,9 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 
 - **读取触发点 1（开工）**：② 制定计划时扫相关小节，已知坑写进对应步骤备注——防复发主路径
 - **读取触发点 2（遇阻）**：④ 实施中报错/卡住，先查 lessons 是否命中，再排查
+- **抽提到问题域层面**：教训回答"什么情况下会踩、怎么规避"，自检——换个项目/仓库仍适用才值得记；单次事件的排查流水不进 lessons，只留支撑教训的最小上下文
 - 条目带环境/版本信息，过时的坑可自然识别；解法失效时更新原条目而非追加新条目
-- 原 logs 的其余职责分流：trade-off 决策记 PLAN 变更记录段；遗留事项转 PLAN 步骤；跨项目通用坑进 common-notes / auto-memory（§4.2 第 9 条）
+- 原 logs 的其余职责分流：trade-off 决策记 PLAN 变更记录段；遗留事项转 PLAN 步骤；跨项目通用坑进 common-notes / auto-memory（§4.2 第 10 条）
 
 ### 4.5 session_base（记忆兜底）
 
@@ -310,7 +320,17 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 
 **总原则：只写 git 与关联文档查不到的信息。** commit 与工作区状态用 git 命令现查，不维护在本文档。
 
+**待办事项段**：本主题相关的搁置细节、明确但短期不修复的 bug 记入此处（开发范围内的遗留仍转 PLAN 步骤）；跨模块 / 他模块 / 无主题归属的记 `.cadeez/todo.md`（§4.6）。下次开工时 review，够分量的转 story 立项。
+
 新会话/开工时（触发词与动作见 §三 ④ 开工协议）先读 session_base + 相关 PLAN（建了 progress 的另加 progress）恢复上下文；commit 与工作区状态直接 `git status` / `git log` 现查，不依赖也不维护在 session_base 中。
+
+### 4.6 todo（全局待办，主题无关）
+
+文件：`.cadeez/todo.md`（全局单文件；单仓库放仓库根，多仓库放工作空间根，与 common-notes 同位）。**格式模板见 `references/templates.md`**（创建/追加时读）。
+
+- **记什么**：跨模块 / 他模块发现的问题（因交集暴露的）、明确但短期不修复的 bug、无主题归属的搁置项；条目标注所属模块/仓库
+- **何时读**：开工协议必扫——与本主题或所在仓库有交集的条目纳入本次考虑
+- **生命周期**：开工 review——够分量的转 story 立项，属当前开发范围的转 PLAN 步骤，已解决/失效的删除
 
 ---
 
@@ -336,14 +356,14 @@ PLAN 格式模板见 `references/templates.md`（写 PLAN 时读）。步骤级�
 长周期任务中 Context Window 有限，按优先级保留：
 
 ```
-代码 > 设计文档 > PLAN > progress > session_base > lessons
+代码 > 设计文档 > story > PLAN > progress > session_base > lessons > todo
 ```
 
 Context 不足时按反向优先级压缩：
 1. 先压缩 lessons（删除已过时条目）
 2. 再压缩 session_base（精简工程结构/commit 列表段）
 3. 再压缩 progress（仅保留当前活跃步骤状态）
-4. PLAN 与设计文档**始终保留**（真相源不可丢）
+4. story、PLAN 与设计文档**始终保留**（真相源不可丢）
 
 多主题并发时，仅保留当前活跃主题的 session_base，已完成主题 session_base 移至 `.cadeez/archive/`。
 
@@ -388,4 +408,4 @@ Context 不足时按反向优先级压缩：
 
 - `references/multi-repo.md` — 多仓库约定。仓库边界识别涉及多仓库时**必读**
 - `references/delegation.md` — coding-agent 委派规范（任务说明书、决策权分配）。决定委派前**必读**
-- `references/templates.md` — PLAN/progress/lessons/session_base 格式模板。创建或更新对应文档时读
+- `references/templates.md` — 需求/设计/story/PLAN/progress/lessons/session_base/todo 格式模板。创建或更新对应文档时读

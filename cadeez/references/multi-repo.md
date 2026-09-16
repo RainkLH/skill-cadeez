@@ -12,12 +12,14 @@
 
 | 文档类型 | 单仓库任务 | 跨仓库任务 |
 |---------|----------|-----------|
-| PLAN | `<仓库>/.cadeez/plans/<主题>.md`（不入库） | 主战场仓库 `.cadeez/plans/<主题>.md` |
+| PLAN | `<仓库>/.cadeez/plans/<两位序号>-<主题>.md`（不入库） | 主战场仓库 `.cadeez/plans/<两位序号>-<主题>.md` |
+| story | `<仓库>/.cadeez/stories/<两位序号>-<主题>.md` | 主战场仓库 `.cadeez/stories/<两位序号>-<主题>.md` |
 | progress | `<仓库>/DOCS/progress/<主题>.md`（共享时建，入 git） | 主战场仓库 `DOCS/progress/<主题>.md` |
 | lessons | `<仓库>/.cadeez/lessons.md` | 各仓库一份，记本仓库的坑 |
 | 设计文档 | `<仓库>/DOCS/design/<主题>.md` | 主战场仓库 `DOCS/design/`（联动仓库各放） |
 | 需求文档 | `<仓库>/DOCS/requirements/<主题>.md` | 主战场仓库 `DOCS/requirements/` |
 | session_base | `<仓库>/.cadeez/sessions/<主题>_session_base.md` | 工作空间根 `.cadeez/sessions/<主题>_session_base.md` |
+| todo（全局待办） | `<仓库>/.cadeez/todo.md` | 工作空间根 `.cadeez/todo.md` |
 | 跨主题共性踩坑/决策 | common-notes 或 auto-memory | common-notes 或 auto-memory |
 
 ## 跨仓库 commit 与 push 顺序
